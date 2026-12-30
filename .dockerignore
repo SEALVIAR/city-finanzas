@@ -1,0 +1,25 @@
+# Lista permitida para el contexto; no copiar el árbol entero.
+**
+!Dockerfile
+!backend/
+!backend/*.py
+!backend/city04/
+!backend/city04/*.py
+!backend/migrations/
+!backend/migrations/*.sql
+!web/
+!web/requirements.lock.txt
+!web/web08.py
+!web/cliente08.py
+!web/.streamlit/
+!web/.streamlit/config.toml
+!config/
+!config/demo.example.json
+!tests/
+!tests/fixtures/
+!tests/fixtures/fixture_agente.py
+!tests/fixtures/fixture_integracion08.py
+!tests/fixtures/verificar_consultas_demo.py
+!scripts/
+!scripts/iniciar_demo.py
+!scripts/verificar_demo_http.py

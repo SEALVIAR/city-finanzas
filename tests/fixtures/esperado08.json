@@ -1,0 +1,54 @@
+{
+  "fecha_corte": "2025-01-31",
+  "fecha_final": "2025-03-02",
+  "apertura": {
+    "activos_centavos": 140000000,
+    "pasivos_centavos": 35000000,
+    "patrimonio_centavos": 105000000
+  },
+  "febrero": {
+    "ingresos_centavos": 30150075,
+    "gastos_centavos": 19552964,
+    "resultado_neto_centavos": 10597111,
+    "n": 39,
+    "activos_centavos": 163597111,
+    "pasivos_centavos": 47500000,
+    "patrimonio_centavos": 116097111,
+    "cuentas_centavos": {
+      "demo_banco": 113100050,
+      "demo_billetera": 29997071,
+      "demo_cartera": 12000000,
+      "demo_deuda": 24000000,
+      "demo_efectivo": 8499990,
+      "demo_tarjeta": 23500000
+    }
+  },
+  "marzo": {
+    "ingresos_centavos": 7000075,
+    "gastos_centavos": 0,
+    "n": 1,
+    "activos_centavos": 170597186,
+    "pasivos_centavos": 47500000,
+    "patrimonio_centavos": 123097186
+  },
+  "obligaciones_centavos": {
+    "demo_cobro": 12000000,
+    "demo_pago": 24000000,
+    "demo_compra": 9000000
+  },
+  "sin_desglose_centavos": {
+    "demo_tarjeta": 14500000,
+    "demo_cartera": 0,
+    "demo_deuda": 0
+  },
+  "historia": {
+    "ingresos_centavos": 12700000,
+    "gastos_centavos": 4550000,
+    "n": 4,
+    "usos": {"ANALITICO_BRUTO": 4, "SOLO_DESCRIPTIVO": 1, "PENDIENTE": 2, "EXCLUIDO": 1}
+  },
+  "movimientos_incluida_apertura": 47,
+  "movimientos_operativos_sin_apertura": 46,
+  "microgastos": 29,
+  "pendientes_operativos": 1
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "modo": "DEMO",
+  "corte": "2025-04-30",
+  "fecha_economica": "2025-05-05",
+  "cuentas": {
+    "demo_banco_a": ["ACTIVO", "BANCO"],
+    "demo_banco_b": ["ACTIVO", "BANCO"],
+    "demo_efectivo": ["ACTIVO", "EFECTIVO"],
+    "demo_billetera_a": ["ACTIVO", "BILLETERA"],
+    "demo_billetera_b": ["ACTIVO", "BILLETERA"],
+    "demo_por_cobrar": ["ACTIVO", "PRESTAMOS_POR_COBRAR"],
+    "demo_por_pagar": ["PASIVO", "DEUDAS_POR_PAGAR"],
+    "demo_tarjeta_a": ["PASIVO", "TARJETA"],
+    "demo_tarjeta_b": ["PASIVO", "TARJETA"]
+  },
+  "alias": {
+    "demo banco a": "demo_banco_a",
+    "demo banco b": "demo_banco_b",
+    "demo banco b crédito": "demo_tarjeta_b",
+    "demo banco b credito": "demo_tarjeta_b",
+    "demo billetera a": "demo_billetera_a"
+  },
+  "por_cobrar": "demo_por_cobrar",
+  "por_pagar": "demo_por_pagar",
+  "historico": {"ANALITICO_BRUTO": 5, "SOLO_DESCRIPTIVO": 2, "PENDIENTE": 3, "EXCLUIDO": 4}
+}

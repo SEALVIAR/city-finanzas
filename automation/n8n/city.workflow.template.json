@@ -1,0 +1,882 @@
+{
+  "name": "City | plantilla offline v1.1.0 — NO ACTIVAR",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "15b214dc-e31b-5560-8f08-bf35b9b56c7e",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const permitirAutomatico = false;\n// Sólo el verificador offline sustituye esta bandera en memoria. No habilitar en n8n.\nconst ensayoOffline = false;\nconst simularFalloCierre = false;\nif (simularFalloCierre && $execution.mode !== \"test\") throw new Error(\"SIMULACION_SOLO_MANUAL\");\nif ($execution.mode !== \"test\" && !permitirAutomatico) throw new Error(\"AUTOMATICO_NO_AUTORIZADO\");\nif (!ensayoOffline) throw new Error(\"PLANTILLA_INACTIVA\");\nconst chat = \"123456788\";\nconst bot = \"123456789\";\nconst desde = \"2025-05-01T05:00:00.000Z\";\nconst id=s=>/^[1-9][0-9]{0,15}$/.test(s)&&Number.isSafeInteger(Number(s));\nif(!id(chat)||!id(bot)||chat===bot||chat===\"900000002\"||bot===\"900000001\") throw new Error(\"DESTINO_NO_CONFIGURADO\");\nif(!/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$/.test(desde)||!Number.isFinite(Date.parse(desde))||new Date(desde).toISOString()!==desde)throw new Error(\"FECHA_NO_CONFIGURADA\");\nconst desde09 = \"2025-05-01T05:00:00.000Z\";\nif(!/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$/.test(desde09)||!Number.isFinite(Date.parse(desde09))||new Date(desde09).toISOString()!==desde09||desde09<desde)throw new Error(\"FECHA09_NO_CONFIGURADA\");\nconst desde10 = \"2025-05-01T05:00:00.000Z\";\nif(!/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$/.test(desde10)||!Number.isFinite(Date.parse(desde10))||new Date(desde10).toISOString()!==desde10||desde10<desde09)throw new Error(\"FECHA10_NO_CONFIGURADA\");\nconst doc = \"DEMO_DOCUMENTO_FICTICIO_000000\";\nif (!/^[A-Za-z0-9_-]{20,}$/.test(doc))\n  throw new Error(\"DOCUMENTO_DEMO_INVALIDO\");\nconst campos = [\"version\", \"bot_id\", \"update_id\", \"message_id\", \"chat_id\", \"sender_id\", \"tipo_update\", \"texto_original_json\", \"fecha_mensaje_utc\", \"fecha_edicion_utc\", \"fecha_recepcion_utc\", \"estado\", \"intentos\", \"lease_id\", \"lease_hasta_utc\", \"proximo_intento_utc\", \"resultado_ref\", \"error_codigo\", \"acuse_estado\", \"acuse_intentos\", \"acuse_proximo_utc\", \"acuse_fecha_utc\"];\nconst base = \"https://cola-demo.invalid/v4/spreadsheets/\" + doc;\nreturn [{json:{doc,campos,base,chat,bot,desde,desde09,desde10,simularFalloCierre,url_lectura:base+\"/values:batchGet?ranges=\"+encodeURIComponent(\"cola_v1!A1:V\")+\"&valueRenderOption=UNFORMATTED_VALUE\"}}];"
+      },
+      "id": "07738dfa-a0a9-5f56-9ca3-f22085021e8c",
+      "name": "Configurar captura unificada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url_lectura }}",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 30000
+        },
+        "nodeCredentialType": "googleSheetsOAuth2Api"
+      },
+      "id": "ead4a543-17e5-55e0-9437-6158f19563e6",
+      "name": "Leer cola",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const c=$(\"Configurar captura unificada\").first().json, d=$input.first().json;\nconst v=d.valueRanges?.[0], igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);\nconst fecha=s=>typeof s===\"string\"&&/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString()===s;\nif(d.spreadsheetId!==c.doc||d.valueRanges?.length!==1||!/^cola_v1!A1:V\\d*$/.test(v?.range?.replaceAll(\"'\",\"\")??\"\")||v.majorDimension!==\"ROWS\"||!igual(v.values?.[0],c.campos)||v.values.length>10001)throw new Error(\"COLA_NO_VALIDADA\");\nconst candidatos=[], ids=new Set(), updates=new Set();\nfor(let i=1;i<v.values.length;i++){\n const r=v.values[i];if(!Array.isArray(r)||r.length>22)throw new Error(\"FILA_INVALIDA\");\n const f=Array.from({length:22},(_,j)=>r[j]??\"\");\n if(f.every(x=>x===\"\"))continue;\n if(f.some(x=>typeof x!==\"string\"))throw new Error(\"CELDAS_DEBEN_SER_TEXTO\");\n if(f[0]!==\"1\"||f[1]!==c.bot||f[4]!==c.chat||f[5]!==c.chat)throw new Error(\"IDENTIDAD_NO_AUTORIZADA\");\n if(!/^[1-9][0-9]{0,19}$/.test(f[2])||!/^[1-9][0-9]{0,19}$/.test(f[3])||updates.has(f[2]))throw new Error(\"UPDATE_INVALIDO\");\n updates.add(f[2]);\n if(![\"message\",\"callback_query\"].includes(f[6]))continue; // ediciones no se ejecutan\n if(f[6]===\"message\"){if(ids.has(f[3]))throw new Error(\"MENSAJE_DUPLICADO\");ids.add(f[3]);}\n if(f[11]!==\"PENDIENTE\")continue;\n if(!fecha(f[8])||!fecha(f[10])||f[9]!==\"\"||f[10]<f[8])throw new Error(\"FECHAS_INVALIDAS\");\n if(f[8]<c.desde)continue;\n let txt;try{txt=JSON.parse(f[7]);}catch{throw new Error(\"TEXTO_JSON_INVALIDO\");}\n if(f[6]===\"callback_query\"){\n   if(f[8]!==f[10]||!txt||typeof txt!==\"object\"||Object.keys(txt).sort().join(\",\")!==\"callback_id,data\"||typeof txt.callback_id!==\"string\"||!/^[A-Za-z0-9_-]{1,128}$/.test(txt.callback_id)||typeof txt.data!==\"string\")throw new Error(\"CALLBACK_INVALIDO\");\n   const m=/^v11:([cx]):([0-9a-f]{24})$/.exec(txt.data),q=/^v11:q:([srgimo])$/.exec(txt.data);\n   if(m)txt=(m[1]===\"c\"?\"/confirmar \":\"/cancelar \")+m[2];\n   else if(q)txt=\"/consulta \"+({s:\"SALDOS\",r:\"RESUMEN MES\",g:\"GASTOS MES\",i:\"INGRESOS MES\",m:\"MOVIMIENTOS 5\",o:\"OBLIGACIONES\"})[q[1]];\n   else throw new Error(\"CALLBACK_INVALIDO\");\n }\n if(typeof txt!==\"string\")continue;\n if(/^\\/menu$/i.test(txt))txt=\"/consulta MENU\";\n const avanzada=/^\\/avanzado(?: |\\r?\\n|$)/i.test(txt);\n if(avanzada&&f[8]<c.desde09)continue;\n const ia=/^\\/(?:ia|confirmar|cancelar)(?: |\\r?\\n|$)/i.test(txt);\n if(ia&&f[8]<c.desde10)continue;\n const clase=/^\\/consulta(?: |$)/i.test(txt)?\"CONSULTA\":/^\\s*\\/?aclarar\\b/i.test(txt)?\"RESPUESTA\":ia||avanzada||/^\\/registro(?: |\\r?\\n|$)/i.test(txt)||/^(?:GASTO|INGRESO|TRANSFERENCIA)(?:\\s*\\||\\s|$)/.test(txt)?\"REGISTRO\":null;\n if(!clase)continue;\n if(f[12]!==\"0\"||f.slice(13,18).some(Boolean))throw new Error(\"PENDIENTE_INCONSISTENTE\");\n if(f[7].length>1500)throw new Error(\"CAPTURA_DEMASIADO_LARGA_REVISAR\");\n candidatos.push({f,n:i+1,clase});\n}\nif(!candidatos.length)return [];\ncandidatos.sort((a,b)=>a.f[10].localeCompare(b.f[10])||a.n-b.n);\nconst {f,n,clase}=candidatos[0], rango=\"cola_v1!A\"+n+\":V\"+n,rangoCierre=\"cola_v1!L\"+n+\":R\"+n;\nconst solicitud={bot_id:f[1],update_id:f[2],message_id:f[3],chat_id:f[4],sender_id:f[5],tipo_update:f[6],texto_original_json:f[7],fecha_mensaje_utc:f[8],fecha_recepcion_utc:f[10]};\nreturn [{json:{...c,clase,fila_anterior:f,numeroFila:n,rango,rangoCierre,solicitud,url_lectura:c.base+\"/values:batchGet?ranges=\"+encodeURIComponent(\"cola_v1!A1:V1\")+\"&ranges=\"+encodeURIComponent(rango)+\"&valueRenderOption=UNFORMATTED_VALUE\",url_escritura:c.base+\"/values/\"+encodeURIComponent(rangoCierre)+\"?valueInputOption=RAW\"}}];"
+      },
+      "id": "5106dff4-0db5-5377-bd8b-8b1d9109b335",
+      "name": "Seleccionar mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url_lectura }}",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 30000
+        },
+        "nodeCredentialType": "googleSheetsOAuth2Api"
+      },
+      "id": "a793ac2c-16b8-56c4-86de-3c42007bd1a1",
+      "name": "Releer mensaje",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);\nfunction leer(a){\n const d=$input.first().json;const [h,r]=d.valueRanges??[];\n if(d.spreadsheetId!==a.doc||d.valueRanges?.length!==2||h?.range?.replaceAll(\"'\",\"\")!==\"cola_v1!A1:V1\"||r?.range?.replaceAll(\"'\",\"\")!==a.rango||!igual(h.values?.[0],a.campos)||h.majorDimension!==\"ROWS\"||r.majorDimension!==\"ROWS\"||r.values?.length!==1||!Array.isArray(r.values[0])||r.values[0].length>22)throw new Error(\"RELECTURA_INVALIDA\");\n const f=Array.from({length:22},(_,j)=>r.values[0][j]??\"\");\n if(f.some(x=>typeof x!==\"string\"))throw new Error(\"FILA_INVALIDA\");\n return f;\n}\nconst a=$(\"Seleccionar mensaje\").first().json,f=leer(a);\n// Acuse puede cambiar legítimamente por Apps Script; origen y procesamiento no.\nif(!igual(f.slice(0,18),a.fila_anterior.slice(0,18)))throw new Error(\"FILA_MODIFICADA\");\nreturn [{json:a}];"
+      },
+      "id": "607303de-4f9e-5b35-bf56-1d7835c2d477",
+      "name": "Validar fila de captura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend-demo.invalid:8080/v1/captura/procesar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.solicitud }}",
+        "options": {
+          "timeout": 150000
+        }
+      },
+      "id": "dcc3996c-58bf-5422-b297-37d70475129c",
+      "name": "Procesar captura durable",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const a=$(\"Validar fila de captura\").first().json,r=$input.first().json;\nconst tg=/^tg:v1:[0-9a-f]{64}$/;\nconst permitido={CONSULTA:[\"CONSULTA\",\"CONSULTA_INVALIDA\"],REGISTRO:[\"CONTABILIZADO\",\"REQUIERE_ACLARACION\",\"OPERACION_RECHAZADA\",\"IA_PROPUESTA\",\"IA_RECHAZADA\",\"IA_CANCELADA\"],RESPUESTA:[\"CONTABILIZADO\",\"RESPUESTA_RECHAZADA\"]};\nif(r.entorno!==\"ENSAYO_INTEGRACION\"||r.clase!==a.clase||r.solo_lectura!==(a.clase===\"CONSULTA\")||!tg.test(r.entrada_ref??\"\")||\n r.resultado_ref!==(a.clase===\"CONSULTA\"?\"consulta:v1:\"+r.entrada_ref.split(\":\")[2]:r.entrada_ref)||\n !permitido[a.clase]?.includes(r.resultado)||r.intentos!==1||!Number.isInteger(r.movimientos)||\n (r.resultado===\"CONTABILIZADO\"?(r.movimientos<1||r.movimientos>10):r.movimientos!==0)||\n ([\"REQUIERE_ACLARACION\",\"RESPUESTA_RECHAZADA\",\"OPERACION_RECHAZADA\",\"IA_RECHAZADA\",\"CONSULTA_INVALIDA\"].includes(r.resultado)?!(/^[A-Z0-9_]{1,80}$/.test(r.codigo??\"\")):r.codigo!==null)||\n (r.linea!==null&&(!Number.isInteger(r.linea)||r.linea<1||r.linea>10)))throw new Error(\"RESULTADO_NO_VALIDADO\");\nconst original=JSON.parse(a.solicitud.texto_original_json);\nconst cb=a.solicitud.tipo_update===\"callback_query\";\nconst esIA=cb?/^v11:[cx]:[0-9a-f]{24}$/.test(original.data):/^\\/(?:ia|confirmar|cancelar)(?: |\\r?\\n|$)/i.test(original);\nconst esConfirmar=cb?/^v11:c:/.test(original.data):/^\\/confirmar /.test(original);\nif(r.resultado.startsWith(\"IA_\")&&!esIA)throw new Error(\"RESULTADO_NO_VALIDADO\");\nif(esIA&&!r.resultado.startsWith(\"IA_\")&&!(r.resultado===\"CONTABILIZADO\"&&esConfirmar))throw new Error(\"RESULTADO_NO_VALIDADO\");\nif(r.entrega===\"EN_CURSO\")return [];\nif(r.entrega===\"RECLAMADA\"){\n const prefijos={CONSULTA:\"City — Consulta financiera\\nEntorno: ENSAYO_INTEGRACION · Solo lectura\\n\",CONSULTA_INVALIDA:\"City — Consulta financiera\\nEntorno: ENSAYO_INTEGRACION · Solo lectura\\n\",CONTABILIZADO:\"✅ City — Confirmación financiera\\n\\nEntorno: ENSAYO_INTEGRACION\\n\",REQUIERE_ACLARACION:\"⚠️ City — Solicitud de aclaración\\n\\nEntorno: ENSAYO_INTEGRACION\\n\",IA_PROPUESTA:\"City — Propuesta IA\\nEntorno: ENSAYO_INTEGRACION\\n\",IA_RECHAZADA:\"City — IA no admitida\\nEntorno: ENSAYO_INTEGRACION\\n\",IA_CANCELADA:\"City — Propuesta cancelada\\nEntorno: ENSAYO_INTEGRACION\\n\",OPERACION_RECHAZADA:\"City — Operacion no admitida\\nEntorno: ENSAYO_INTEGRACION\\n\",RESPUESTA_RECHAZADA:\"City — Respuesta no admitida\\nEntorno: ENSAYO_INTEGRACION\\n\"};\n if(!/^[0-9a-f]{32}$/.test(r.lease_id??\"\")||!Number.isFinite(Date.parse(r.lease_hasta_utc))||Date.parse(r.lease_hasta_utc)<=Date.now()+5000||typeof r.mensaje!==\"string\"||r.mensaje.length>3500||!r.mensaje.startsWith(prefijos[r.resultado]))throw new Error(\"RESERVA_NO_VIGENTE\");\n const boton=(text,callback_data)=>({text,additionalFields:{callback_data}});\n let filas=[];\n if(r.resultado===\"IA_PROPUESTA\"){\n   const code=r.entrada_ref.split(\":\")[2].slice(0,24);\n   if(!r.mensaje.endsWith(\"\\n/confirmar \"+code+\"\\n/cancelar \"+code))throw new Error(\"PROPUESTA_SIN_CODIGO_VALIDADO\");\n   filas=[[boton(\"✅ Confirmar\",\"v11:c:\"+code),boton(\"❌ Cancelar\",\"v11:x:\"+code)]];\n }else if(r.resultado===\"CONSULTA\"&&r.mensaje.startsWith(\"City — Consulta financiera\\nEntorno: ENSAYO_INTEGRACION · Solo lectura\\n\\nMenú de consultas\\n\")){\n   filas=[[boton(\"Saldos\",\"v11:q:s\"),boton(\"Resumen del mes\",\"v11:q:r\")],[boton(\"Gastos del mes\",\"v11:q:g\"),boton(\"Ingresos del mes\",\"v11:q:i\")],[boton(\"Movimientos\",\"v11:q:m\"),boton(\"Obligaciones\",\"v11:q:o\")]];\n }\n const teclado={rows:filas.map(buttons=>({row:{buttons}}))};\n return [{json:{...a,...r,enviar:true,teclado,texto_html:r.mensaje.replace(/&/g,\"&amp;\").replace(/</g,\"&lt;\").replace(/>/g,\"&gt;\")}}];\n}\nif(![\"ENVIADA\",\"INCIERTA\",\"ERROR_FINAL\"].includes(r.entrega)||(r.entrega===\"ENVIADA\"&&!/^[1-9][0-9]{0,19}$/.test(r.telegram_message_id??\"\")))throw new Error(\"RESULTADO_NO_VALIDADO\");\nreturn [{json:{...a,...r,enviar:false}}];"
+      },
+      "id": "3d85d1cb-aaf9-51ca-9f6f-b8ffb2f30556",
+      "name": "Validar resultado y reserva",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "77203c32-e5db-5256-ad8d-05e51ee8eebf",
+              "leftValue": "={{ $json.enviar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "619bf24f-9150-5f75-9f1a-a45709ff6d13",
+      "name": "Necesita envio",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat }}",
+        "text": "={{ $json.texto_html }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        },
+        "replyMarkup": "none"
+      },
+      "id": "4cf454ab-90e1-5696-b59c-6a932ae5fc4c",
+      "name": "Enviar resultado Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2640,
+        120
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": false,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const a=$(\"Validar resultado y reserva\").first().json,raw=$input.first().json,r=raw.ok===true?raw.result:raw;\nconst id=x=>typeof x===\"number\"&&Number.isSafeInteger(x)&&x>0?String(x):typeof x===\"string\"&&/^[1-9][0-9]{0,15}$/.test(x)&&Number.isSafeInteger(Number(x))?x:null;\nconst d={entrada_ref:a.entrada_ref,resultado_ref:a.resultado_ref,lease_id:a.lease_id,tipo:\"INCIERTA\"};\nconst esperado=(a.teclado?.rows??[]).map(x=>x.row.buttons.map(b=>({text:b.text,callback_data:b.additionalFields.callback_data})));\nconst recibido=r?.reply_markup?.inline_keyboard;\nconst botonesOK=esperado.length===0?!recibido:Array.isArray(recibido)&&recibido.length===esperado.length&&esperado.every((fila,i)=>Array.isArray(recibido[i])&&fila.length===recibido[i].length&&fila.every((b,j)=>b.text===recibido[i][j].text&&b.callback_data===recibido[i][j].callback_data));\nif(botonesOK&&!raw.error&&raw.ok!==false&&r&&id(r.message_id)&&id(r.chat?.id)===a.chat&&r.chat?.type===\"private\"&&id(r.from?.id)===a.bot&&r.from?.is_bot===true&&r.text===a.mensaje){d.tipo=\"ENVIADA\";d.telegram_message_id=id(r.message_id);}\nreturn [{json:d}];"
+      },
+      "id": "c2f06def-96f2-507a-b4d3-87ffccdbdf6d",
+      "name": "Preparar recibo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const a=$(\"Validar resultado y reserva\").first().json;\nreturn [{json:{entrada_ref:a.entrada_ref,resultado_ref:a.resultado_ref,lease_id:a.lease_id,tipo:\"INCIERTA\"}}];"
+      },
+      "id": "b061182e-84bb-5ba0-b86a-9afa6f42ee62",
+      "name": "Preparar incierta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3120,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend-demo.invalid:8080/v1/captura/marcar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "58538858-fca1-5bd2-8a87-ce6f3068477e",
+      "name": "Marcar entrega durable",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3360,
+        -160
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const a=$(\"Validar resultado y reserva\").first().json,r=$input.first().json;\nfor(const k of [\"entorno\",\"clase\",\"solo_lectura\",\"entrada_ref\",\"resultado_ref\",\"resultado\",\"movimientos\",\"codigo\",\"linea\",\"intentos\"])if(r[k]!==a[k])throw new Error(\"RESULTADO_CAMBIO\");\nif(![\"ENVIADA\",\"INCIERTA\",\"ERROR_FINAL\"].includes(r.entrega)||(r.entrega===\"ENVIADA\"&&!/^[1-9][0-9]{0,19}$/.test(r.telegram_message_id??\"\")))throw new Error(\"RESULTADO_NO_CONFIRMADO\");\nreturn [{json:{...a,entrega:r.entrega,telegram_message_id:r.telegram_message_id}}];"
+      },
+      "id": "54e41a9f-6512-53ca-ac4b-8bae9f9a54c6",
+      "name": "Validar resultado terminal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url_lectura }}",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 30000
+        },
+        "nodeCredentialType": "googleSheetsOAuth2Api"
+      },
+      "id": "a6233279-e9b0-5e9b-804d-c1baa1a48be0",
+      "name": "Releer antes de cierre",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3840,
+        0
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);\nfunction leer(a){\n const d=$input.first().json;const [h,r]=d.valueRanges??[];\n if(d.spreadsheetId!==a.doc||d.valueRanges?.length!==2||h?.range?.replaceAll(\"'\",\"\")!==\"cola_v1!A1:V1\"||r?.range?.replaceAll(\"'\",\"\")!==a.rango||!igual(h.values?.[0],a.campos)||h.majorDimension!==\"ROWS\"||r.majorDimension!==\"ROWS\"||r.values?.length!==1||!Array.isArray(r.values[0])||r.values[0].length>22)throw new Error(\"RELECTURA_INVALIDA\");\n const f=Array.from({length:22},(_,j)=>r.values[0][j]??\"\");\n if(f.some(x=>typeof x!==\"string\"))throw new Error(\"FILA_INVALIDA\");\n return f;\n}\nconst a=$(\"Validar resultado terminal\").first().json,f=leer(a);\nif(!igual(f.slice(0,18),a.fila_anterior.slice(0,18)))throw new Error(\"FILA_MODIFICADA\");\nif(a.simularFalloCierre)throw new Error(\"ENSAYO_INTEGRACION_FALLO_CIERRE_TRAS_RESULTADO_DURABLE\");\nconst ok=a.entrega===\"ENVIADA\";\nconst estados={CONSULTA:ok?\"PROCESADO\":\"ERROR_FINAL\",CONSULTA_INVALIDA:ok?\"RECHAZADO\":\"ERROR_FINAL\",CONTABILIZADO:\"PROCESADO\",REQUIERE_ACLARACION:\"REQUIERE_ACLARACION\",RESPUESTA_RECHAZADA:\"RECHAZADO\",OPERACION_RECHAZADA:\"RECHAZADO\",IA_PROPUESTA:ok?\"PROCESADO\":\"ERROR_FINAL\",IA_CANCELADA:\"PROCESADO\",IA_RECHAZADA:\"RECHAZADO\"};\nconst estado=estados[a.resultado];\nif(!estado)throw new Error(\"ESTADO_NO_VALIDADO\");\nconst codigo=a.clase===\"CONSULTA\"&&!ok?\"CONSULTA_ENVIO_INCIERTO\":a.resultado===\"CONTABILIZADO\"&&!ok?\"CONFIRMACION_ENVIO_INCIERTO\":(a.codigo??\"\");\nconst vals=[estado,\"1\",\"\",\"\",\"\",a.resultado_ref,codigo];\nreturn [{json:{...a,fila_final:[...f.slice(0,11),...vals,...f.slice(18)],cuerpo:{range:a.rangoCierre,majorDimension:\"ROWS\",values:[vals]}}}];"
+      },
+      "id": "ec57cf1a-722c-5d24-a84c-6f037bcab7c1",
+      "name": "Preparar cierre",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "={{ $json.url_escritura }}",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 30000
+        },
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.cuerpo }}"
+      },
+      "id": "e3a0cc86-579e-53be-b03d-2809f38d508a",
+      "name": "Guardar cierre",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4320,
+        0
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $(\"Preparar cierre\").first().json.url_lectura }}",
+        "authentication": "predefinedCredentialType",
+        "options": {
+          "timeout": 30000
+        },
+        "nodeCredentialType": "googleSheetsOAuth2Api"
+      },
+      "id": "97e0a566-1708-5eb2-81ee-bb725f5865bb",
+      "name": "Releer cierre",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4560,
+        0
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);\nfunction leer(a){\n const d=$input.first().json;const [h,r]=d.valueRanges??[];\n if(d.spreadsheetId!==a.doc||d.valueRanges?.length!==2||h?.range?.replaceAll(\"'\",\"\")!==\"cola_v1!A1:V1\"||r?.range?.replaceAll(\"'\",\"\")!==a.rango||!igual(h.values?.[0],a.campos)||h.majorDimension!==\"ROWS\"||r.majorDimension!==\"ROWS\"||r.values?.length!==1||!Array.isArray(r.values[0])||r.values[0].length>22)throw new Error(\"RELECTURA_INVALIDA\");\n const f=Array.from({length:22},(_,j)=>r.values[0][j]??\"\");\n if(f.some(x=>typeof x!==\"string\"))throw new Error(\"FILA_INVALIDA\");\n return f;\n}\nconst a=$(\"Preparar cierre\").first().json,f=leer(a);\nif(!igual(f.slice(0,18),a.fila_final.slice(0,18)))throw new Error(\"CIERRE_NO_CONFIRMADO\");\nreturn [{json:{entorno:\"ENSAYO_INTEGRACION\",solo_lectura:a.solo_lectura,clase:a.clase,movimientos:a.movimientos,codigo:f[17],linea:a.linea,message_id:f[3],estado:f[11],resultado_ref:f[16],resultado:a.resultado,entrega:a.entrega,intentos:Number(f[12]),telegram_message_id:a.telegram_message_id,origen_intacto:igual(f.slice(0,11),a.fila_anterior.slice(0,11))}}];"
+      },
+      "id": "0b91e898-ce25-508e-a9a3-bc2615df5cc8",
+      "name": "Verificar cierre",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 3
+            }
+          ]
+        }
+      },
+      "id": "9f112550-26ee-5e65-8124-13c417ddffa7",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aa0ccc9d-9dce-5d26-9e05-aa9291ecdda0",
+              "leftValue": "={{ $json.resultado === \"IA_PROPUESTA\" && $json.teclado.rows.length === 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b121a073-7bd6-5e10-b5bf-a068a429dbbc",
+      "name": "Es propuesta IA",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "54d629cf-2ff9-5e21-a222-49810bb18552",
+              "leftValue": "={{ $json.resultado === \"CONSULTA\" && $json.teclado.rows.length === 3 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "542e21dd-3e27-523d-89d2-e04c947c21c3",
+      "name": "Es menu de consultas",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2400,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat }}",
+        "text": "={{ $json.texto_html }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Confirmar",
+                    "additionalFields": {
+                      "callback_data": "={{ $json.teclado.rows[0].row.buttons[0].additionalFields.callback_data }}"
+                    }
+                  },
+                  {
+                    "text": "❌ Cancelar",
+                    "additionalFields": {
+                      "callback_data": "={{ $json.teclado.rows[0].row.buttons[1].additionalFields.callback_data }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "8dad5c27-563e-589e-9f32-b30dabd0c903",
+      "name": "Enviar propuesta Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2640,
+        -400
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": false,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.chat }}",
+        "text": "={{ $json.texto_html }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Saldos",
+                    "additionalFields": {
+                      "callback_data": "v11:q:s"
+                    }
+                  },
+                  {
+                    "text": "Resumen del mes",
+                    "additionalFields": {
+                      "callback_data": "v11:q:r"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Gastos del mes",
+                    "additionalFields": {
+                      "callback_data": "v11:q:g"
+                    }
+                  },
+                  {
+                    "text": "Ingresos del mes",
+                    "additionalFields": {
+                      "callback_data": "v11:q:i"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Movimientos",
+                    "additionalFields": {
+                      "callback_data": "v11:q:m"
+                    }
+                  },
+                  {
+                    "text": "Obligaciones",
+                    "additionalFields": {
+                      "callback_data": "v11:q:o"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "832b88a6-8304-5cea-8032-37f7988b17d0",
+      "name": "Enviar menu Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2640,
+        -140
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": false,
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configurar captura unificada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer cola": {
+      "main": [
+        [
+          {
+            "node": "Seleccionar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Necesita envio": {
+      "main": [
+        [
+          {
+            "node": "Es propuesta IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Validar resultado terminal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar recibo": {
+      "main": [
+        [
+          {
+            "node": "Marcar entrega durable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar incierta": {
+      "main": [
+        [
+          {
+            "node": "Marcar entrega durable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar resultado terminal": {
+      "main": [
+        [
+          {
+            "node": "Releer antes de cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Releer antes de cierre": {
+      "main": [
+        [
+          {
+            "node": "Preparar cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar cierre": {
+      "main": [
+        [
+          {
+            "node": "Guardar cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar cierre": {
+      "main": [
+        [
+          {
+            "node": "Releer cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Releer cierre": {
+      "main": [
+        [
+          {
+            "node": "Verificar cierre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configurar captura unificada": {
+      "main": [
+        [
+          {
+            "node": "Leer cola",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seleccionar mensaje": {
+      "main": [
+        [
+          {
+            "node": "Releer mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Releer mensaje": {
+      "main": [
+        [
+          {
+            "node": "Validar fila de captura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar fila de captura": {
+      "main": [
+        [
+          {
+            "node": "Procesar captura durable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procesar captura durable": {
+      "main": [
+        [
+          {
+            "node": "Validar resultado y reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar resultado y reserva": {
+      "main": [
+        [
+          {
+            "node": "Necesita envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar resultado Telegram": {
+      "main": [
+        [
+          {
+            "node": "Preparar recibo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar incierta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar entrega durable": {
+      "main": [
+        [
+          {
+            "node": "Validar resultado terminal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configurar captura unificada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es propuesta IA": {
+      "main": [
+        [
+          {
+            "node": "Enviar propuesta Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Es menu de consultas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es menu de consultas": {
+      "main": [
+        [
+          {
+            "node": "Enviar menu Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar resultado Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar propuesta Telegram": {
+      "main": [
+        [
+          {
+            "node": "Preparar recibo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar incierta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar menu Telegram": {
+      "main": [
+        [
+          {
+            "node": "Preparar recibo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar incierta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "timezone": "America/Bogota",
+    "saveExecutionProgress": false
+  },
+  "pinData": {}
+}
