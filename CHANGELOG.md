@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## Sin publicar
+
+- Resumen en inglés e instrucciones rápidas de demostración para el portafolio.
+- Workflow de CI para las regresiones sintéticas, el control de archivos y la demo Docker; consultar sus ejecuciones para verificar el resultado.
+
 ## v0.1.0 — Primera versión integrada
 
 - Consolidación del núcleo financiero, migraciones SQLite, backend y contratos de lectura.

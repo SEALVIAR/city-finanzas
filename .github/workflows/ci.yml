@@ -1,0 +1,59 @@
+name: City CI
+
+on:
+  push:
+    branches: [main, 'feature/**', 'fix/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regressions:
+    name: Synthetic regressions (Python and Node)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.16'
+      - name: Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Check permitted tree
+        run: python -B scripts/verificar_seguridad.py --con-git
+      - name: Install pinned dependencies outside the repository
+        run: |
+          python -m venv "$RUNNER_TEMP/city-venv"
+          "$RUNNER_TEMP/city-venv/bin/python" -m pip install --only-binary=:all: -r web/requirements.lock.txt
+      - name: Run all synthetic regressions
+        run: |
+          python --version
+          node --version
+          "$RUNNER_TEMP/city-venv/bin/python" -B scripts/verificar_automatizaciones.py --node-local
+
+  demo:
+    name: Docker Compose demo and HTTP/WebSocket
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start the synthetic demo
+        run: docker compose -p city-ci-demo up -d --build --wait
+      - name: Verify dashboard and read-only boundary
+        run: docker compose -p city-ci-demo exec -T demo /opt/city-venv/bin/python -B scripts/verificar_demo_http.py
+      - name: Stop the synthetic demo
+        if: always()
+        run: docker compose -p city-ci-demo down
