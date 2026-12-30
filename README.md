@@ -1,10 +1,24 @@
 # City — Finanzas personales
 
+[English overview](README.en.md) · [Ejecuciones CI](https://github.com/SEALVIAR/city-finanzas/actions/workflows/ci.yml) · [Licencia MIT](LICENSE)
+
 City es un proyecto de portafolio que integra un motor financiero en Python, persistencia SQLite, una API HTTP de integridad controlada, un dashboard Streamlit y automatizaciones de referencia. Su objetivo es mostrar cómo construir un sistema personal mantenible, trazable y reproducible, manteniendo separados los datos, las reglas financieras y la inteligencia artificial.
 
 **Versión de referencia:** v0.1.0 · **Demostración local con datos sintéticos, de solo lectura.**
 
 Este repositorio contiene únicamente código saneado, documentación y pruebas. No incluye datos financieros personales, credenciales, bases reales, respaldos ni la configuración de una instalación privada. No es un instalador de producción.
+
+## Probar City
+
+Desde una carpeta independiente de cualquier instalación personal:
+
+```sh
+git clone https://github.com/SEALVIAR/city-finanzas.git
+cd city-finanzas
+docker compose -p city08r-demo up -d --build --wait
+```
+
+Abra [http://127.0.0.1:18501](http://127.0.0.1:18501). Consulte [la verificación completa y el apagado](#ejecutar-la-demostración).
 
 ## Qué demuestra
 
@@ -50,6 +64,8 @@ No se necesitan cuentas de Telegram, Google, n8n ni Ollama. No utilizar datos re
 
 ## Pruebas
 
+La [integración continua](https://github.com/SEALVIAR/city-finanzas/actions/workflows/ci.yml) define dos trabajos: regresiones sintéticas (Python y Node) con control del árbol permitido, y construcción del entorno Docker con verificación HTTP/WebSocket. Consulte las ejecuciones reales para conocer el resultado; la presencia del workflow no demuestra que las pruebas hayan pasado.
+
 | Prueba | Alcance |
 |---|---|
 | Núcleo y migraciones | 16 regresiones y 8 huellas de referencia |
@@ -86,6 +102,7 @@ La alternativa con Docker para Node y los criterios de verificación están en [
 | tests/ | Fixtures y regresiones |
 | scripts/ | Inicio y verificación |
 | docs/ | Arquitectura, versiones, licencias y controles |
+| .github/workflows/ | Integración continua sin credenciales externas |
 
 ## Seguridad y licencias
 

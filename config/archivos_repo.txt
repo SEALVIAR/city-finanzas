@@ -1,11 +1,13 @@
 .dockerignore
 .env.example
 .gitattributes
+.github/workflows/ci.yml
 .gitignore
 CHANGELOG.md
 CONTRIBUTING.md
 Dockerfile
 LICENSE
+README.en.md
 README.md
 SECURITY.md
 automation/apps_script/Code.gs
