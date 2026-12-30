@@ -2,7 +2,7 @@
 
 ## Alcance
 
-Candidata privada de demostración, no producción. El origen es el ZIP fixImport de 08R.3 confirmado en Windows por el operador. Se verifica el árbol exacto permitido (no sólo .gitignore), las plantillas ficticias y las fronteras de acceso. No se inspecciona ni prueba la instalación efectiva, ni se crea remoto.
+Auditoría original de la candidata privada (08R.4), ampliada para la consulta pública del código fuente en 08R.5. La demostración sigue siendo local, sintética y no productiva. El origen es la versión de 08R.3 confirmada en Windows. Se verifica el árbol exacto permitido (no sólo .gitignore), las plantillas ficticias y las fronteras de acceso. No se inspeccionó ni probó la instalación efectiva, ni se creó remoto durante la revisión.
 
 Desde la raíz limpia, Python 3.12 o superior, sólo biblioteca estándar:
 
@@ -28,7 +28,7 @@ Herramienta pip-audit 2.10.1 (servicio de vulnerabilidades PyPI) ejecutada sobre
 
 Cambios justificados: Streamlit 1.52.2 -> 1.66.1 (primera versión publicada consultada que admite Pillow 13), Pillow 12.3.0 -> 13.0.0, PyArrow 27.0.0 -> 26.0.0 (rango exigido por Streamlit), siete transitivas adicionales fijadas. No se modificó el código funcional del motor, API, UI ni automatizaciones. Se instalaron todas las versiones en venv Linux y se verificaron pip check, 86 pruebas de regresión y el flujo integrado HTTP/WebSocket. Se mantienen los mismos puertos y datos sintéticos.
 
-**Riesgo residual: CVE-2026-137940 en Pillow 13.0.0.** La base PyPI no informó versión corregida. El aviso concierne un fallo de disponibilidad al operar ciertos datos de imagen con ImageMath. City no importa PIL ni ImageMath ni tiene una ruta de usuario de carga de imágenes en su UI; no se prueba explotabilidad ni se afirma riesgo nulo. El alcance admitido propuesto es repositorio privado y demo local, sin archivos de terceros, ni exposición de red ni producción. Se requiere aceptación explícita de esta excepción y reauditoría antes de ampliar alcance. No se ignora el aviso: pip-audit conserva salida 1.
+**Riesgo residual: CVE-2026-137940 en Pillow 13.0.0.** La base PyPI no informó versión corregida. El aviso concierne un fallo de disponibilidad al operar ciertos datos de imagen con ImageMath. City no importa PIL ni ImageMath ni tiene una ruta de usuario de carga de imágenes en su UI; no se prueba explotabilidad ni se afirma riesgo nulo. La aceptación original se limitó al repositorio privado y demo local. En la revisión de portafolio (08R.5) se consultaron otra vez las 44 versiones exactas mediante la API pública JSON de PyPI: 44/44 respuestas, un único aviso, GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940), sin versión corregida registrada. Hacer visible el código fuente no equivale a desplegar la aplicación. El titular aceptó explícitamente el riesgo residual para publicar el código fuente bajo MIT, con la demostración prevista exclusivamente local y sintética, sin archivos no confiables, exposición de red exterior ni producción. Esta es una limitación del alcance probado y recomendado, no una restricción adicional de la licencia MIT. Reauditar antes de ampliar el uso y actualizar Pillow cuando exista corrección publicada. No se ignora el aviso: pip-audit conserva salida 1.
 
 Para reproducir la consulta en un entorno de auditoría aparte (opcional, necesita red pública):
 
@@ -38,8 +38,8 @@ Para reproducir la consulta en un entorno de auditoría aparte (opcional, necesi
 
 Crear el entorno de auditoría FUERA del árbol permitido, en una ruta nueva. En Linux usar el Python correspondiente de bin/. La fuente cambia con el tiempo. No usar --ignore-vuln para forzar un aprobado. Ver https://github.com/pypa/pip-audit.
 
-## Límites y condiciones antes del primer commit
+## Límites y condiciones de publicación
 
 - El resultado sólo cubre 44 distribuciones Python fijadas; no constituye auditoría completa de CVE del sistema operativo, Docker Engine, dependencias nativas de ruedas, Node, n8n, Ollama o entorno productivo. La imagen base sólo está fijada por etiqueta, no digest, y el lock no contiene hashes de ruedas. Docker no está disponible en el entorno de revisión; no se ha hecho un scan de la imagen. No redistribuir imágenes ni afirmar garantía de seguridad.
 - No se debe utilizar el código con datos reales, abrir puertos a internet, desplegar las plantillas, ni cambiar los flags de autorización.
-- El siguiente paso es comprobar la nueva candidata en Docker Desktop, obtener CITY_DEMO_HTTP_VERIFICADO y revisar visualmente el dashboard, aceptar o rechazar el riesgo residual. Sólo entonces se cierra 08R.4 en alcance privado/demo. No se crea ni publica remoto sin autorización explícita.
+- La candidata 08R.4 fue confirmada en Docker Desktop por el operador. Antes de la primera publicación se coteja la historia de Git con los archivos previamente revisados y se comprueba la clonación local. No se crea ni publica remoto sin autorización explícita. Se mantiene la documentación de vulnerabilidades, ver SECURITY.md.

@@ -2,9 +2,12 @@
 .env.example
 .gitattributes
 .gitignore
+CHANGELOG.md
+CONTRIBUTING.md
 Dockerfile
 LICENSE
 README.md
+SECURITY.md
 automation/apps_script/Code.gs
 automation/apps_script/properties.example.json
 automation/n8n/city.workflow.template.json

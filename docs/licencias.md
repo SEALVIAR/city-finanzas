@@ -1,6 +1,6 @@
 # Avisos y dependencias de terceros
 
-El código propio permanece privado y sin licencia pública, según la propuesta D aprobada en 08R.1. Véase LICENSE. No se presupone titularidad de aportes ajenos ni se declara a City MIT/Apache. Este inventario técnico no es dictamen jurídico.
+El titular eligió la licencia MIT para el código propio de City; véase LICENSE. Permite uso, modificación y redistribución, incluso comercial, conservando los avisos exigidos. No se relicencian componentes de terceros ni se presupone titularidad de aportes ajenos. Los datos, credenciales, modelos, imágenes y la instalación personal no se publican. Este inventario técnico no es dictamen jurídico.
 
 No se incorporan fuentes ni archivos binarios de bibliotecas, imágenes de contenedor, pesos de modelo, certificados ni herramientas al repositorio. Las dependencias se instalan aparte. Sus avisos y condiciones originales deben mantenerse; antes de redistribuir una imagen, instalador, ruedas o una versión pública se exige revisión específica, incluyendo bibliotecas vendorizadas y sistema operativo.
 
@@ -70,4 +70,4 @@ Streamlit 1.66.1 declara Apache-2.0 en sus metadatos; no apareció un archivo LI
 | Qwen3-4B original | [Apache-2.0](https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE) | No se incluyen artefacto cuantizado, pesos ni manifiesto; no se afirma su licencia específica |
 | Google Apps Script/Sheets y Telegram | Términos propios de servicios | Plantilla bloqueada, sin cuentas ni OAuth; no se usan en el ensayo |
 
-Las licencias de las herramientas externas se revisaron como referencias de alcance, no mediante inspección de sus instalaciones productivas o versiones binarias. Debian y todas las dependencias nativas y transitivas dentro de la imagen requerirán un análisis específico si se distribuye la imagen. Mantener el repositorio privado; la publicación o redistribución requiere decisión separada.
+Las licencias de las herramientas externas se revisaron como referencias de alcance, no mediante inspección de sus instalaciones productivas o versiones binarias. Debian y todas las dependencias nativas y transitivas dentro de la imagen requerirán un análisis específico si se distribuye la imagen. La publicación del código de portafolio no incluye imágenes ni redistribución de dependencias. La redistribución de componentes de terceros o el cambio de alcance requiere revisión separada. Véase https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository.

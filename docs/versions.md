@@ -1,8 +1,8 @@
-# Versiones de referencia (08R.4, candidata)
+# Versiones de referencia
 
 | Elemento | Versión |
 |---|---|
-| City integrado | v0.1.0 propuesta; no hay tag |
+| City integrado | v0.1.0 — demostración sintética |
 | City04 | v0.1.1 (núcleo y esquema 3) |
 | Agent de origen | v1.1.0-prod.1 (adaptación demo del backend, no esa instalación) |
 | Web de origen | v0.2.0; contrato HTTP v0.1 (integración, cliente y UI demo) |
@@ -16,7 +16,7 @@
 | Apps Script de origen | cierre 07 (plantilla bloqueada) |
 | Node de pruebas offline | 24.24.0 (sin npm) |
 | Python de referencia | 3.12; imagen propuesta python:3.12.16-slim-bookworm |
-| Docker Compose | v2; 08R.3 confirmada; nueva candidata 08R.4 pendiente |
+| Docker Compose | v2; 08R.3 y 08R.4 confirmadas en Windows |
 | SQLite | >= 3.37 |
 
 El campo version de la salud del agente conserva la versión interna del código de origen por compatibilidad; entorno ENSAYO_INTEGRACION identifica esta adaptación. No equivale a una versión integrada publicada.

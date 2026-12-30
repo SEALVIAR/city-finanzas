@@ -1,60 +1,96 @@
-# City — finanzas personales
+# City — Finanzas personales
 
-Monorepositorio en construcción. Primera versión integrada prevista: v0.1.0 (todavía no publicada ni etiquetada).
+City es un proyecto de portafolio que integra un motor financiero en Python, persistencia SQLite, una API HTTP de integridad controlada, un dashboard Streamlit y automatizaciones de referencia. Su objetivo es mostrar cómo construir un sistema personal mantenible, trazable y reproducible, manteniendo separados los datos, las reglas financieras y la inteligencia artificial.
 
-## Estado: checkpoint 08R.4 (candidata)
+**Versión de referencia:** v0.1.0 · **Demostración local con datos sintéticos, de solo lectura.**
 
-Contiene el núcleo City04 y sus tres migraciones sin modificaciones, los adaptadores del agente, el perfil DEMO, el contrato HTTP de City Web y su interfaz Streamlit v0.2.0 adaptada al ensayo. Es una candidata de ensayo reproducible, no una versión de producción. Incluye el workflow n8n desactivado y Apps Script bloqueado para despliegue, con pruebas offline. Incluye un arranque Docker Compose exclusivamente sintético.
+Este repositorio contiene únicamente código saneado, documentación y pruebas. No incluye datos financieros personales, credenciales, bases reales, respaldos ni la configuración de una instalación privada. No es un instalador de producción.
 
-## Arranque de demostración (08R.3)
+## Qué demuestra
 
-Requiere Docker Desktop iniciado con Docker Compose v2. En una carpeta nueva, desde la raíz:
+- **Integridad financiera:** importes en centavos enteros, movimientos y saldos reconciliables, migraciones SQLite y trazabilidad.
+- **Backend:** API con separación entre lectura y escritura, validación de perfil, idempotencia, y bloqueo de escritura en la demostración.
+- **Interfaz:** seis vistas de City Web para explorar cuentas, movimientos, cobertura, ingresos, gastos y obligaciones.
+- **Automatización:** plantillas saneadas de n8n y Google Apps Script, con lógica de integración y pruebas offline; están deshabilitadas para servicios reales.
+- **Reproducibilidad:** Docker Compose, fixture sintética regenerable y 44 dependencias Python con versiones fijadas.
 
-    docker compose -p city08r-demo up -d --build --wait
-    docker compose -p city08r-demo exec -T demo /opt/city-venv/bin/python -B scripts/verificar_demo_http.py
+## Arquitectura
 
-Abra http://127.0.0.1:18501 y verifique 4 indicadores en Inicio; el patrimonio ficticio debe ser $30.980,81. El verificador debe emitir CITY_DEMO_HTTP_VERIFICADO. Para apagar exclusivamente esta demostración:
-
-    docker compose -p city08r-demo down
-
-Sin archivos, tokens, cuentas ni variables reales, sin montar carpetas del equipo, y sin iniciar n8n, Telegram, Apps Script u Ollama. El libro se genera en memoria temporal del contenedor (tmpfs); se descarta al detenerlo. Consulte [la arquitectura de demo y sus límites](docs/compose_demo.md).
-
-## Verificar
-
-Python 3.12 (referencia verificada) con SQLite >= 3.37. Ejecute desde la raíz del árbol extraído. El verificador del backend sólo requiere la biblioteca estándar (con soporte de la zona America/Bogota):
-
-```
-python -B scripts/verificar_backend.py
-```
-
-Para agregar las pruebas reales de la UI use un entorno virtual nuevo. En PowerShell, sin activar ese entorno:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r web/requirements.lock.txt
-.\.venv\Scripts\python.exe -B scripts/verificar_web.py
+```text
+              Navegador (127.0.0.1:18501)
+                         |
+                  Streamlit + Plotly
+                         |
+                API HTTP de solo lectura
+                         |
+             Núcleo financiero + SQLite
+                  fixture sintética
 ```
 
-En Linux, las dos últimas órdenes usan `.venv/bin/python`. Las versiones principales están en web/requirements.txt; el archivo lock fija las 44 dependencias de referencia. La instalación descarga paquetes, no datos de City. La regresión usa exclusivamente archivos temporales, HTTP en loopback y AppTest. No requiere arrancar Docker ni introducir tokens. La instalación real en Windows debe verificarse independientemente de Linux.
+El contenedor de demostración aloja Streamlit y el backend; el puerto del backend permanece en loopback y la base temporal se elimina al detener el contenedor. Los contratos de automatización se conservan aparte y no se despliegan. Véanse [arquitectura de demo](docs/compose_demo.md) y [automatizaciones](docs/automatizaciones.md).
 
-Se esperan DEPENDENCIAS_WEB_OK: 44/44, FRONTERA_UI_OK, HUELLAS_NUCLEO_OK: 8/8, 16 pruebas del núcleo, 52 de backend y 18 de interfaz, todas OK, y CITY_WEB_08R_2_3_VERIFICADO. No pasar rutas de bases existentes ni usar -O.
+## Ejecutar la demostración
 
-## Verificar automatizaciones (08R.2.4)
+Requisitos: Docker Desktop/Engine con Docker Compose v2, conexión inicial para descargar la imagen base y dependencias. Desde la raíz del repositorio clonado:
 
-Las pruebas JavaScript requieren Node 24.24.0 sin paquetes npm. Con Node local, desde un entorno Python con las dependencias Web:
-
+```sh
+docker compose -p city08r-demo up -d --build --wait
+docker compose -p city08r-demo exec -T demo /opt/city-venv/bin/python -B scripts/verificar_demo_http.py
 ```
+
+Abra [http://127.0.0.1:18501](http://127.0.0.1:18501). El patrimonio ficticio esperado es **COP 30.980,81**, con 35 movimientos y 9 cuentas sintéticas. La prueba debe emitir CITY_DEMO_HTTP_VERIFICADO.
+
+Para apagar exclusivamente el ensayo:
+
+```sh
+docker compose -p city08r-demo down
+```
+
+No se necesitan cuentas de Telegram, Google, n8n ni Ollama. No utilizar datos reales ni publicar el puerto en una red. La imagen base está fijada por etiqueta y las ruedas por versiones, no por hashes de distribución.
+
+## Pruebas
+
+| Prueba | Alcance |
+|---|---|
+| Núcleo y migraciones | 16 regresiones y 8 huellas de referencia |
+| Backend y API | 52 regresiones sobre fixtures nuevas |
+| City Web | 18 pruebas AppTest |
+| Automatizaciones | 60 pruebas JS/contrato offline |
+| Demostración | HTTP, WebSocket real, métricas, bloqueo de escritura y huella de SQLite |
+
+Las 146 regresiones se verificaron en la etapa de consolidación. Tras actualizar las dependencias de Web, las 86 pruebas Python/UI y el verificador de demo volvieron a pasar en Linux; la nueva demo también se verificó en Docker Desktop. No se repitieron las 60 pruebas JS porque las automatizaciones y sus pruebas conservan los mismos bytes. No se probaron integraciones productivas ni servicios reales.
+
+Para ejecutar las pruebas web con Python 3.12 y SQLite >= 3.37, use un entorno virtual separado del árbol del repositorio y ejecute:
+
+```sh
+python -m pip install --only-binary=:all: -r web/requirements.lock.txt
+python -B scripts/verificar_web.py
+```
+
+En el ejemplo, python es el ejecutable del entorno virtual activo. Para automatizaciones, use Node 24.24.0 con el mismo entorno Python y ejecute:
+
+```sh
 python -B scripts/verificar_automatizaciones.py --node-local
 ```
 
-Si no tiene Node instalado: con Docker Desktop y la imagen pública `node:24.24.0-bookworm-slim` descargada previamente, utilice `--docker` en lugar de `--node-local`. Sólo se ejecuta un contenedor de Node efímero sin red y con siete archivos de código en un montaje temporal RO; no se inicia producción, n8n ni servicios financieros. No es una instalación Docker de City. Véase [automatizaciones](docs/automatizaciones.md). El modo Docker se debe verificar localmente.
+La alternativa con Docker para Node y los criterios de verificación están en [docs/automatizaciones.md](docs/automatizaciones.md).
 
-El verificador incluye las 86 pruebas del bloque Web corregido y las 60 pruebas JS/contrato (146 en total); debe emitir CITY_AUTOMATIZACION_08R_2_4_VERIFICADO.
+## Estructura
 
-## Seguridad
+| Ruta | Responsabilidad |
+|---|---|
+| backend/ | Motor, API, adaptadores y migraciones |
+| web/ | Cliente HTTP, Streamlit y dependencias |
+| automation/ | Plantillas desactivadas de n8n y Apps Script |
+| config/ | Perfil ficticio y lista de archivos autorizados |
+| tests/ | Fixtures y regresiones |
+| scripts/ | Inicio y verificación |
+| docs/ | Arquitectura, versiones, licencias y controles |
 
-Trabajar en carpeta nueva, nunca copiar encima de una instalación. No añadir bases, respaldos, configuración efectiva, tokens ni documentos privados. Sólo perfil sintético; IA sin red real. Las pruebas aíslan las variables y las preferencias Streamlit. No iniciar servicios para uso personal con este checkpoint; el arranque Compose sólo admite la demostración ficticia.
+## Seguridad y licencias
 
-.gitignore es una defensa adicional, no una garantía. Revisar lista permitida y contenido antes de cualquier commit. No publicar ni crear tags todavía. El código propio no tiene licencia abierta otorgada (véase LICENSE). Antes de Git ejecutar python -B scripts/verificar_seguridad.py. La auditoría de dependencias deja un aviso residual sin parche; ver [seguridad](docs/seguridad.md) y [licencias](docs/licencias.md).
+El repositorio está preparado para consulta pública como portafolio; la aplicación de demostración permanece local. El código propio se ofrece bajo la licencia MIT (consulte [LICENSE](LICENSE)); los componentes de terceros conservan sus licencias. La licencia no incluye datos, credenciales ni la instalación personal. La instalación privada y sus datos no forman parte del proyecto visible.
 
-Véanse [automatizaciones](docs/automatizaciones.md), [perfil y fronteras de demo](docs/perfil_demo.md), [interfaz Web](docs/web_demo.md) y [versiones](docs/versions.md).
+La auditoría de las versiones Python del lock reporta un aviso residual en Pillow 13.0.0, sin versión corregida registrada a la última consulta. Consulte [la revisión de seguridad](docs/seguridad.md), [SECURITY.md](SECURITY.md) y [licencias de terceros](docs/licencias.md). No se afirma una certificación de seguridad. El entorno publicado es una demo local, no está diseñado ni validado para uso productivo.
+
+Más información: [versiones](docs/versions.md), [perfil de demo](docs/perfil_demo.md), [City Web](docs/web_demo.md), [historial de cambios](CHANGELOG.md) y [desarrollo](CONTRIBUTING.md).
